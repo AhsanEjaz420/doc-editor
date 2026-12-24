@@ -134,7 +134,13 @@ export function useAutosave(opts: {
     };
   }, [flush]);
 
-  return { status, errorMessage, schedule, retry: () => void flush() };
+  return {
+    status,
+    errorMessage,
+    schedule,
+    retry: () => void flush(),
+    getVersion: () => versionRef.current,
+  };
 }
 
 /** Newer pending edits win over the patch that failed to send. */

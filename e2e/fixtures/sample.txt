@@ -1,0 +1,6 @@
+# Imported notes
+
+This file was imported through the **upload** workflow.
+
+- It keeps its paragraphs
+- And its simple list-ish lines

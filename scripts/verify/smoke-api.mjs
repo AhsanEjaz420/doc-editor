@@ -44,7 +44,7 @@ if (users.length < 2) {
   console.error("Need at least 2 seeded users. Run: npm run db:seed");
   process.exit(1);
 }
-const [alice, bob, carol] = [users[0], users[1], users[2] ?? users[0]];
+const [alice, bob] = [users[0], users[1]];
 const cookie = (u) => ({ cookie: sessionCookie(u.id) });
 
 let passed = 0;

@@ -14,6 +14,11 @@ owner / viewer / editor permissions.
 - **Conflict protection** — every save carries the document version; a stale
   save returns 409 and the editor locks with "Changed elsewhere · Reload"
   instead of silently overwriting
+- **Remote-change notice** — the editor polls the document version; if
+  someone else saved, a banner offers a reload without interrupting typing
+- **Search + previews** — filter documents by title or content; each row
+  shows a short plain-text excerpt
+- **Markdown export** — download any document (even view-only) as `.md`
 - **File import** — `.txt`, `.md`, `.docx` (≤ 2 MB) become new editable
   documents; headings, lists and inline marks are preserved where possible
 - **Sharing** — owner shares with any user as *Can view* or *Can edit*,
@@ -60,6 +65,7 @@ npm run dev                  # http://localhost:3000
 | `npm run lint` | ESLint |
 | `npm run typecheck` | `tsc --noEmit` (strict) |
 | `npm test` | Vitest unit tests |
+| `npm run test:e2e` | Playwright end-to-end suite (needs `.env.local`, seeded DB, and `npx playwright install chromium` once) |
 | `npm run db:push` | Push schema directly (dev shortcut) |
 | `npm run db:generate` / `db:migrate` | Generate / apply versioned SQL migrations (preferred for production) |
 | `node scripts/verify/smoke-api.mjs <baseUrl> .env.local` | 12-case API smoke test |
@@ -93,6 +99,6 @@ migrations in `drizzle/`) once against the production database — or
 ## Known limitations
 
 - Mocked auth (seeded accounts) — real auth is a deliberate scope cut
-- No real-time co-editing; the version check prevents silent overwrites
+- No real-time co-editing; version checks + a remote-change banner prevent silent overwrites
 - `.docx` import keeps structure/inline marks but drops images, tables, colours
-- No comments, version history, or export
+- No comments or version history

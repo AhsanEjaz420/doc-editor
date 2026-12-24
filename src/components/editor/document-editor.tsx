@@ -4,12 +4,15 @@ import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { EditorContent, useEditor, type Editor } from "@tiptap/react";
 import StarterKit from "@tiptap/starter-kit";
+import { Markdown } from "@tiptap/markdown";
 
+import { ExportButton } from "./export-button";
 import { ShareDialog } from "./share-dialog";
 import { SaveStatus } from "./save-status";
 import { TitleInput } from "./title-input";
 import { Toolbar } from "./toolbar";
 import { useAutosave } from "./use-autosave";
+import { useRemoteVersion } from "./use-remote-version";
 
 export interface ShareEntry {
   userId: string;
@@ -52,6 +55,7 @@ const EXTENSIONS = [
     strike: false,
     trailingNode: false,
   }),
+  Markdown,
 ];
 
 export function DocumentEditor(props: Props) {
@@ -62,11 +66,12 @@ export function DocumentEditor(props: Props) {
   const editorRef = useRef<Editor | null>(null);
 
   const getContent = useCallback(() => editorRef.current?.getHTML() ?? initialContent, [initialContent]);
-  const { status, errorMessage, schedule, retry } = useAutosave({
+  const { status, errorMessage, schedule, retry, getVersion } = useAutosave({
     docId,
     initialVersion,
     getContent,
   });
+  const remoteUpdate = useRemoteVersion(docId, getVersion);
 
   const editor = useEditor({
     extensions: EXTENSIONS,
@@ -76,6 +81,7 @@ export function DocumentEditor(props: Props) {
     editorProps: {
       attributes: {
         class: "doc-content min-h-[50vh] px-8 py-8 text-[15px] leading-7 text-zinc-800 outline-none",
+        "data-placeholder": "Start typing…",
       },
     },
     onUpdate: () => {
@@ -108,6 +114,7 @@ export function DocumentEditor(props: Props) {
         </Link>
         <TitleInput value={title} onChange={onTitleChange} readOnly={!editable} />
         <SaveStatus status={status} errorMessage={errorMessage} onRetry={retry} />
+        <ExportButton editor={editor} title={title} />
         {access === "owner" ? (
           <ShareDialog
             docId={docId}
@@ -117,6 +124,19 @@ export function DocumentEditor(props: Props) {
           />
         ) : null}
       </div>
+
+      {remoteUpdate ? (
+        <div className="mt-3 flex items-center justify-between rounded-md border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-800">
+          <span>A newer version of this document was saved elsewhere.</span>
+          <button
+            type="button"
+            onClick={() => window.location.reload()}
+            className="font-medium underline underline-offset-2 hover:text-amber-900"
+          >
+            Reload to see it
+          </button>
+        </div>
+      ) : null}
 
       {access === "viewer" ? (
         <p className="mt-3 rounded-md border border-zinc-200 bg-zinc-50 px-3 py-2 text-xs text-zinc-500">

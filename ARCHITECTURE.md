@@ -15,7 +15,7 @@
    one-click sign-in and a seeded document already shared between two users.
 
 Deliberately not built: real-time co-editing/presence, real authentication,
-comments, version history, export. See README for the cut list.
+comments, version history. See README for the cut list.
 
 ## System
 
@@ -89,6 +89,18 @@ can(access, action)                       // owner: read/write/share/delete · e
 - On `visibilitychange: hidden` and `pagehide`, pending edits flush with
   `fetch(…, { keepalive: true })`, falling back to a normal request above the
   64 KB keepalive limit.
+- Separately, `useRemoteVersion` polls `GET /api/documents/[id]` every 10 s
+  (only while the tab is visible). When the server version is newer than the
+  local autosave version, a banner offers a reload — editing continues and
+  the 409 flow still guards the next save.
+
+## Dashboard
+
+`listOwned`/`listSharedWith` return each document's stored HTML; the server
+renders a plain-text excerpt via `htmlPreview()` (strip tags, decode
+entities, collapse whitespace, truncate to 160 chars) instead of querying a
+denormalized column. The list itself is a client component so a search box
+can filter titles and excerpts without a round trip.
 
 ## Content format
 
@@ -110,6 +122,9 @@ converters (`plainTextToHtml`, `marked`, `mammoth`) →
 `sanitizeDocumentHtml` → new document owned by the uploader. Title comes from
 the first H1, else the filename. Imports always create a new document; an
 existing one is never overwritten.
+
+- `@tiptap/markdown` adds `editor.getMarkdown()`; the Export button downloads
+  that as `<title>.md`. Available to viewers too — it is a read operation.
 
 ## Trade-offs and known limits
 

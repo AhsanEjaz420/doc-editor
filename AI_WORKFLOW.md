@@ -42,6 +42,21 @@
 - **Every step** passed `tsc --noEmit`, ESLint, `vitest run` and
   `next build` before being committed.
 
+## Polish pass additions
+
+- **Markdown export** via the official `@tiptap/markdown` extension
+  (`editor.getMarkdown()` → client-side `.md` download); chosen over the paid
+  Tiptap Pro exporter to keep the stack free.
+- **Dashboard search + excerpts**: `htmlPreview()` strips stored HTML to a
+  plain-text snippet; filtering happens client-side over the fetched list.
+- **Remote-change notice**: `GET /api/documents/[id]` exposes the version
+  for a 10 s visibility-gated poll; the banner is advisory so the 409 flow
+  remains the authoritative conflict guard.
+- **Playwright e2e suite** covering the full two-user flow plus import and
+  denied access; kept out of `npm test` so unit tests stay fast.
+- **Hardening**: server-side title validation on create, consistent
+  error-redirect UX for share mutations, removal of unused dependencies.
+
 ## What was not delegated
 
 Scope cuts, the access model (404 vs 403), the version-check save model,

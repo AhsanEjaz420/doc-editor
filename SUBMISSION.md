@@ -11,6 +11,9 @@
   of them
 - `scripts/verify/smoke-api.mjs` — 12-case API smoke test against any
   running deployment
+- `e2e/` — Playwright suite covering edit→save→reload, bold persistence,
+  markdown export, shared-doc access for a second user, denied access for a
+  third, and `.txt` import (`npm run test:e2e`)
 - Live product URL: _added after deployment_
 - Walkthrough video URL: _added after recording_
 - Demo accounts (seeded, no password):
@@ -27,13 +30,14 @@
 - Debounced autosave with visible status and flush on tab close
 - Conflict protection: stale saves get 409 → "Changed elsewhere · Reload"
 - File import: `.txt`, `.md`, `.docx` (≤ 2 MB) → new editable document
+- Markdown export: download any document as `.md`
 - Sharing: owner grants viewer/editor access, changes roles, removes access;
   dashboard separates "My documents" from "Shared with me"
 - Server-side access control: 401/403/404 semantics on every route
 
 ## Intentionally deprioritized
 
-- Real-time co-editing / presence (version check prevents data loss instead)
+- Real-time co-editing / presence (version check + remote-change banner prevents data loss instead)
 - Real authentication (seeded accounts per the brief's allowance)
-- Comments, version history, export, images/tables in the editor
+- Comments, version history, images/tables in the editor
 - `.docx` import drops images, tables and colours by design

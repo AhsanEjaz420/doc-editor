@@ -52,7 +52,12 @@ export type DocumentWithAccess = Awaited<ReturnType<typeof getDocumentFor>>;
 
 export async function listOwned(userId: string) {
   return getDb()
-    .select({ id: documents.id, title: documents.title, updatedAt: documents.updatedAt })
+    .select({
+      id: documents.id,
+      title: documents.title,
+      content: documents.content,
+      updatedAt: documents.updatedAt,
+    })
     .from(documents)
     .where(eq(documents.ownerId, userId))
     .orderBy(desc(documents.updatedAt));
@@ -63,6 +68,7 @@ export async function listSharedWith(userId: string) {
     .select({
       id: documents.id,
       title: documents.title,
+      content: documents.content,
       updatedAt: documents.updatedAt,
       ownerName: users.name,
       role: documentShares.role,
