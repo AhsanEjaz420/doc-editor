@@ -1,13 +1,7 @@
-# my-variant — Collaborative Document Editor
+# doc-editor — Collaborative Document Editor
 
 A Google Docs–inspired document editor: create, rename, rich-text edit, import
 files, autosave, and share documents with owner/viewer/editor permissions.
-
-This is an original implementation developed inside
-`document-editor-workspace/my-variant/`. The sibling `references/` directory
-contains third-party reference projects for study only — no reference code is
-copied into this repository. See `../WORKSPACE_GUIDE.md` for the workspace
-overview and reference comparison.
 
 ## Stack
 
@@ -15,7 +9,7 @@ overview and reference comparison.
 - **Tailwind CSS 4**
 - **Tiptap 3** rich-text editor
 - **PostgreSQL** via **Drizzle ORM** (Supabase or Neon as managed providers)
-- **Supabase** for managed auth (planned); zod validation; sanitize-html
+- **Supabase** for managed auth; zod validation; sanitize-html
 - **Vitest** for unit tests
 
 ## Getting started
@@ -43,7 +37,7 @@ scaffold itself builds and runs without credentials.
 | `npm run db:push` | Push Drizzle schema to the database |
 | `npm run db:generate` | Generate SQL migrations |
 
-## Planned architecture
+## Architecture
 
 ```
 src/
@@ -57,8 +51,7 @@ src/
 └── lib/                  # access rules, sanitization, import, session, validation
 ```
 
-Key design decisions (informed by the reference study, see
-`../WORKSPACE_GUIDE.md`):
+## Design decisions
 
 - Documents store **sanitized HTML**; the sanitizer allowlist mirrors the
   editor schema exactly so nothing is silently dropped on save.
@@ -68,12 +61,7 @@ Key design decisions (informed by the reference study, see
   no access → 404, insufficient role → 403, no session → 401.
 - Autosave is debounced and serialized, flushed on tab hide/close.
 
-## Git
+## Deployment
 
-This directory is the only Git repository in the workspace. It has **no
-remote configured** — add one only when ready to publish:
-
-```bash
-git remote add origin <your-repo-url>
-git push -u origin main
-```
+Deployable to Vercel or Netlify (Next.js). Set the environment variables from
+`.env.example` in the host's dashboard.
