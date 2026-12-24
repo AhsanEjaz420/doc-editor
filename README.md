@@ -60,7 +60,8 @@ npm run dev                  # http://localhost:3000
 | `npm run lint` | ESLint |
 | `npm run typecheck` | `tsc --noEmit` (strict) |
 | `npm test` | Vitest unit tests |
-| `npm run db:push` / `db:generate` / `db:seed` | schema push / migrations / demo data |
+| `npm run db:push` | Push schema directly (dev shortcut) |
+| `npm run db:generate` / `db:migrate` | Generate / apply versioned SQL migrations (preferred for production) |
 | `node scripts/verify/smoke-api.mjs <baseUrl> .env.local` | 12-case API smoke test |
 
 ## Project structure
@@ -85,8 +86,9 @@ project was built.
 ## Deployment
 
 Deploys to Vercel (or any Node host): set `DATABASE_URL` and `SESSION_SECRET`
-in the host's environment variables, run `npm run db:push` + `npm run db:seed`
-once against the production database, then deploy.
+in the host's environment variables, run `npm run db:migrate` (versioned
+migrations in `drizzle/`) once against the production database — or
+`db:push` for a quick start — then `npm run db:seed`, then deploy.
 
 ## Known limitations
 

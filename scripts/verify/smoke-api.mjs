@@ -107,8 +107,9 @@ await check("PATCH by owner → 200 and version bumps", async () => {
     headers: { "Content-Type": "application/json", ...cookie(alice) },
     body: JSON.stringify({ content: "<p>updated</p>", baseVersion: 1 }),
   });
-  expect(res.status === 200, `got ${res.status}: ${await res.text()}`);
-  const json = await res.json();
+  const text = await res.text();
+  expect(res.status === 200, `got ${res.status}: ${text}`);
+  const json = JSON.parse(text);
   expect(json.version === 2, `expected version 2, got ${json.version}`);
 });
 
@@ -139,16 +140,17 @@ await check("import .txt as owner → 201", async () => {
   const form = new FormData();
   form.append("file", new File(["hello world"], "hello.txt", { type: "text/plain" }));
   const res = await fetch(`${baseUrl}/api/documents/import`, {
-    method: "POST", ...cookie(alice), body: form,
+    method: "POST", headers: cookie(alice), body: form,
   });
-  expect(res.status === 201, `got ${res.status}: ${await res.text()}`);
+  const text = await res.text();
+  expect(res.status === 201, `got ${res.status}: ${text}`);
 });
 
 await check("import .exe → 400", async () => {
   const form = new FormData();
   form.append("file", new File(["MZ"], "evil.exe"));
   const res = await fetch(`${baseUrl}/api/documents/import`, {
-    method: "POST", ...cookie(alice), body: form,
+    method: "POST", headers: cookie(alice), body: form,
   });
   expect(res.status === 400, `got ${res.status}`);
 });
