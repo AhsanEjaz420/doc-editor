@@ -1,36 +1,79 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# my-variant — Collaborative Document Editor
 
-## Getting Started
+A Google Docs–inspired document editor: create, rename, rich-text edit, import
+files, autosave, and share documents with owner/viewer/editor permissions.
 
-First, run the development server:
+This is an original implementation developed inside
+`document-editor-workspace/my-variant/`. The sibling `references/` directory
+contains third-party reference projects for study only — no reference code is
+copied into this repository. See `../WORKSPACE_GUIDE.md` for the workspace
+overview and reference comparison.
+
+## Stack
+
+- **Next.js 16** (App Router) + **React 19** + **TypeScript** (strict)
+- **Tailwind CSS 4**
+- **Tiptap 3** rich-text editor
+- **PostgreSQL** via **Drizzle ORM** (Supabase or Neon as managed providers)
+- **Supabase** for managed auth (planned); zod validation; sanitize-html
+- **Vitest** for unit tests
+
+## Getting started
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npm install
+cp .env.example .env.local   # fill in DATABASE_URL and SESSION_SECRET
+npm run db:push              # create tables (requires DATABASE_URL)
+npm run dev                  # http://localhost:3000
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+A database is only required once persistence features are implemented; the
+scaffold itself builds and runs without credentials.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Scripts
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+| Command | Purpose |
+|---|---|
+| `npm run dev` | Development server |
+| `npm run build` | Production build |
+| `npm start` | Serve the production build |
+| `npm run lint` | ESLint |
+| `npm run typecheck` | `tsc --noEmit` (strict) |
+| `npm test` | Vitest unit tests |
+| `npm run db:push` | Push Drizzle schema to the database |
+| `npm run db:generate` | Generate SQL migrations |
 
-## Learn More
+## Planned architecture
 
-To learn more about Next.js, take a look at the following resources:
+```
+src/
+├── app/                  # App Router pages + API route handlers
+│   ├── d/[id]/           # document editor page
+│   └── api/documents/    # create/read/update/delete, shares, import
+├── components/
+│   ├── editor/           # Tiptap editor, toolbar, autosave hook
+│   └── dashboard/        # owned / shared-with-me document lists
+├── db/                   # Drizzle schema + client (server-only)
+└── lib/                  # access rules, sanitization, import, session, validation
+```
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+Key design decisions (informed by the reference study, see
+`../WORKSPACE_GUIDE.md`):
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+- Documents store **sanitized HTML**; the sanitizer allowlist mirrors the
+  editor schema exactly so nothing is silently dropped on save.
+- Saves use **optimistic concurrency** (`version` + `baseVersion` → 409)
+  rather than silent last-write-wins.
+- Access control is enforced **server-side** on every read and write:
+  no access → 404, insufficient role → 403, no session → 401.
+- Autosave is debounced and serialized, flushed on tab hide/close.
 
-## Deploy on Vercel
+## Git
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+This directory is the only Git repository in the workspace. It has **no
+remote configured** — add one only when ready to publish:
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+```bash
+git remote add origin <your-repo-url>
+git push -u origin main
+```

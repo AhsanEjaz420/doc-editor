@@ -22,7 +22,9 @@
 
 # misc
 .DS_Store
+Thumbs.db
 *.pem
+*.log
 
 # debug
 npm-debug.log*
@@ -30,11 +32,23 @@ yarn-debug.log*
 yarn-error.log*
 .pnpm-debug.log*
 
-# env files (can opt-in for committing if needed)
-.env*
+# env files (never commit secrets; .env.example is the only exception)
+.env
+.env.*
+!.env.example
 
-# vercel
-.vercel
+# vercel / netlify
+.vercel/
+.netlify/
+
+# local databases
+*.sqlite
+*.sqlite3
+*.db
+
+# test artifacts
+playwright-report/
+test-results/
 
 # typescript
 *.tsbuildinfo
