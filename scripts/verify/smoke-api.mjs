@@ -35,8 +35,10 @@ if (!env.DATABASE_URL || !env.SESSION_SECRET) {
 const sql = postgres(env.DATABASE_URL, { prepare: false });
 
 function sessionCookie(userId) {
-  const sig = crypto.createHmac("sha256", env.SESSION_SECRET).update(userId).digest("hex");
-  return `doceditor_session=${userId}.${sig}`;
+  const exp = Math.floor(Date.now() / 1000) + 3600;
+  const payload = `${userId}.${exp}`;
+  const sig = crypto.createHmac("sha256", env.SESSION_SECRET).update(payload).digest("hex");
+  return `doceditor_session=${payload}.${sig}`;
 }
 
 const users = await sql`SELECT id, name, email FROM users ORDER BY created_at LIMIT 3`;

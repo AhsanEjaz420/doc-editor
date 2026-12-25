@@ -14,7 +14,7 @@
 - `e2e/` — Playwright suite covering edit→save→reload, bold persistence,
   markdown export, shared-doc access for a second user, denied access for a
   third, and `.txt` import (`npm run test:e2e`)
-- Live product URL: _added after deployment_
+- Live product URL: https://doc-editor-phi-weld.vercel.app
 - Walkthrough video URL: _added after recording_
 - Demo accounts (seeded, no password):
   - Alex Morgan — `alex@doceditor.test` (owns the welcome doc)
