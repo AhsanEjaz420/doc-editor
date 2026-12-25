@@ -29,7 +29,7 @@
   lists, undo/redo
 - Debounced autosave with visible status and flush on tab close
 - Conflict protection: stale saves get 409 → "Changed elsewhere · Reload"
-- File import: `.txt`, `.md`, `.docx` (≤ 2 MB) → new editable document
+- File import: `.txt`, `.md`, `.docx` (≤ 4 MB) → new editable document
 - Markdown export: download any document as `.md`
 - Sharing: owner grants viewer/editor access, changes roles, removes access;
   dashboard separates "My documents" from "Shared with me"

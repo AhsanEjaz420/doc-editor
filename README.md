@@ -19,7 +19,7 @@ owner / viewer / editor permissions.
 - **Search + previews** — filter documents by title or content; each row
   shows a short plain-text excerpt
 - **Markdown export** — download any document (even view-only) as `.md`
-- **File import** — `.txt`, `.md`, `.docx` (≤ 2 MB) become new editable
+- **File import** — `.txt`, `.md`, `.docx` (≤ 4 MB) become new editable
   documents; headings, lists and inline marks are preserved where possible
 - **Sharing** — owner shares with any user as *Can view* or *Can edit*,
   changes roles, removes access; dashboard separates **My documents** from

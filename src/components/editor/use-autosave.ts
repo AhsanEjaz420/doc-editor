@@ -123,13 +123,16 @@ export function useAutosave(opts: {
     const onBeforeUnload = (e: BeforeUnloadEvent) => {
       if (pendingRef.current || inFlightRef.current) e.preventDefault();
     };
+    const onBlur = () => void flush();
     document.addEventListener("visibilitychange", onHide);
     window.addEventListener("pagehide", onPageHide);
     window.addEventListener("beforeunload", onBeforeUnload);
+    window.addEventListener("blur", onBlur);
     return () => {
       document.removeEventListener("visibilitychange", onHide);
       window.removeEventListener("pagehide", onPageHide);
       window.removeEventListener("beforeunload", onBeforeUnload);
+      window.removeEventListener("blur", onBlur);
       void flush({ keepalive: true });
     };
   }, [flush]);

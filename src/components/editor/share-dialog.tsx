@@ -108,7 +108,13 @@ export function ShareDialog({
                       <form action={updateShareRoleAction} className="flex items-center gap-1">
                         <input type="hidden" name="documentId" value={docId} />
                         <input type="hidden" name="targetUserId" value={s.userId} />
-                        <select name="role" defaultValue={s.role} className={selectClass} aria-label={`Role for ${s.name}`}>
+                        <select
+                          name="role"
+                          defaultValue={s.role}
+                          className={selectClass}
+                          aria-label={`Role for ${s.name}`}
+                          onChange={(e) => e.currentTarget.form?.requestSubmit()}
+                        >
                           <option value="viewer">Can view</option>
                           <option value="editor">Can edit</option>
                         </select>

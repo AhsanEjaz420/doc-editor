@@ -1,6 +1,8 @@
 import { HttpError } from "../errors";
 
-export const MAX_UPLOAD_BYTES = 2 * 1024 * 1024; // 2 MB
+// 4 MB stays under the ~4.5 MB request-body ceiling of serverless hosts
+// (Vercel functions), so imports keep working after deployment.
+export const MAX_UPLOAD_BYTES = 4 * 1024 * 1024; // 4 MB
 
 export const SUPPORTED_EXTENSIONS = [".txt", ".md", ".docx"] as const;
 export type SupportedExtension = (typeof SUPPORTED_EXTENSIONS)[number];
@@ -23,7 +25,7 @@ export function validateUpload(filename: string, byteLength: number): SupportedE
   }
   if (byteLength === 0) throw new HttpError(400, "The uploaded file is empty.");
   if (byteLength > MAX_UPLOAD_BYTES) {
-    throw new HttpError(413, "File is too large. The limit is 2 MB.");
+    throw new HttpError(413, "File is too large. The limit is 4 MB.");
   }
   return ext as SupportedExtension;
 }

@@ -117,7 +117,7 @@ Documents store **sanitized HTML**, not Tiptap JSON.
 ## Import pipeline
 
 `POST /api/documents/import` (multipart) → `validateUpload` checks extension
-(`.txt/.md/.docx`), non-empty, ≤ 2 MB, and the `.docx` ZIP signature →
+(`.txt/.md/.docx`), non-empty, ≤ 4 MB, and the `.docx` ZIP signature →
 converters (`plainTextToHtml`, `marked`, `mammoth`) →
 `sanitizeDocumentHtml` → new document owned by the uploader. Title comes from
 the first H1, else the filename. Imports always create a new document; an

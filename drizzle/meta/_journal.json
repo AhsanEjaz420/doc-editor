@@ -8,6 +8,13 @@
       "when": 1798103700997,
       "tag": "0000_yummy_magneto",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1798191437064,
+      "tag": "0001_motionless_junta",
+      "breakpoints": true
     }
   ]
 }

@@ -140,13 +140,30 @@ export function DocumentEditor(props: Props) {
         </div>
       </div>
 
-      {remoteUpdate ? (
-        <div className="fade-in mt-3 flex items-center justify-between rounded-lg border border-[#e8d9a8] bg-[#faf5e4] px-3.5 py-2 text-xs text-saving">
-          <span>A newer version of this document was saved elsewhere.</span>
+      {status === "conflict" ? (
+        <div className="fade-in mt-3 flex items-center justify-between rounded-lg border border-[#ecc9c2] bg-[#faf0ee] px-3.5 py-2.5 text-xs text-danger">
+          <span>
+            <strong className="font-semibold">Changed elsewhere.</strong> Someone saved a newer version
+            of this document, so editing is paused to protect their work.
+          </span>
           <button
             type="button"
             onClick={() => window.location.reload()}
-            className="font-semibold underline underline-offset-2 hover:text-ink"
+            className="ml-4 shrink-0 rounded-md bg-danger px-2.5 py-1 font-semibold text-paper transition-opacity hover:opacity-90"
+          >
+            Reload latest
+          </button>
+        </div>
+      ) : remoteUpdate ? (
+        <div className="fade-in mt-3 flex items-center justify-between rounded-lg border border-[#e8d9a8] bg-[#faf5e4] px-3.5 py-2 text-xs text-saving">
+          <span>
+            A newer version of this document was saved elsewhere — continuing to edit may cause a
+            conflict when you save.
+          </span>
+          <button
+            type="button"
+            onClick={() => window.location.reload()}
+            className="ml-4 shrink-0 font-semibold underline underline-offset-2 hover:text-ink"
           >
             Reload to see it
           </button>

@@ -24,18 +24,67 @@ export async function fileToHtml(ext: SupportedExtension, bytes: Uint8Array): Pr
     const result = await mammoth.convertToHtml(
       { buffer: Buffer.from(bytes) },
       {
-        styleMap: [
-          "u[style-name='Underline'] => u",
-          "u => u",
-        ],
+        // Embedded style maps carry document-local style names (e.g. a
+        // custom "My List" style) that the default map cannot resolve.
+        includeEmbeddedStyleMap: true,
+        styleMap: ["u[style-name='Underline'] => u", "u => u"],
       },
     );
-    html = result.value;
+    html = literalListsToLists(result.value);
   } else {
     const text = new TextDecoder("utf-8", { fatal: false }).decode(bytes);
     html = ext === ".md" ? String(await marked.parse(text)) : plainTextToHtml(text);
   }
   return sanitizeDocumentHtml(html);
+}
+
+/**
+ * Word files often contain "lists" that are really paragraphs starting with
+ * a literal bullet (•, -, *) or number (1., 2)) — mammoth only converts real
+ * Word numbering to <ul>/<ol>. Detect consecutive such paragraphs and group
+ * them into proper lists so the structure survives import.
+ */
+export function literalListsToLists(html: string): string {
+  const paraRe = /<p(?:\s[^>]*)?>([\s\S]*?)<\/p>/gi;
+  let out = "";
+  let lastIndex = 0;
+  let listType: "ul" | "ol" | null = null;
+  let items: string[] = [];
+
+  const flush = () => {
+    if (listType && items.length) {
+      out += `<${listType}>${items.map((i) => `<li>${i}</li>`).join("")}</${listType}>`;
+    }
+    listType = null;
+    items = [];
+  };
+
+  for (const match of html.matchAll(paraRe)) {
+    const inner = match[1];
+    const marker = listMarkerOf(inner);
+    out += html.slice(lastIndex, match.index);
+    lastIndex = match.index! + match[0].length;
+
+    if (marker) {
+      if (listType !== marker.type) flush();
+      listType = marker.type;
+      items.push(marker.content);
+    } else {
+      flush();
+      out += match[0];
+    }
+  }
+  out += html.slice(lastIndex);
+  flush();
+  return out;
+}
+
+function listMarkerOf(inner: string): { type: "ul" | "ol"; content: string } | null {
+  const bullet = inner.match(/^[\s ]*[•◦▪·‣∙*\-–—][\s ]+/);
+  if (bullet) return { type: "ul", content: inner.slice(bullet[0].length) };
+  const numbered = inner.match(/^[\s ]*\d{1,3}[.)][\s ]+/);
+  if (numbered) return { type: "ol", content: inner.slice(numbered[0].length) };
+  return null;
 }
 
 export function plainTextToHtml(text: string): string {

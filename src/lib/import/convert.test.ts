@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import { HttpError } from "../errors";
-import { fileToHtml, importFile, plainTextToHtml, suggestedTitle } from "./convert";
+import { fileToHtml, importFile, literalListsToLists, plainTextToHtml, suggestedTitle } from "./convert";
 import { validateUpload } from "./limits";
 
 describe("validateUpload", () => {
@@ -18,7 +18,7 @@ describe("validateUpload", () => {
 
   it("rejects empty and oversized files", () => {
     expect(() => validateUpload("a.txt", 0)).toThrow(HttpError);
-    expect(() => validateUpload("a.txt", 3 * 1024 * 1024)).toThrowError(/2 MB/);
+    expect(() => validateUpload("a.txt", 5 * 1024 * 1024)).toThrowError(/4 MB/);
   });
 });
 
@@ -42,6 +42,30 @@ describe("fileToHtml", () => {
 
   it("rejects a .docx without the ZIP signature", async () => {
     await expect(fileToHtml(".docx", new TextEncoder().encode("not a zip"))).rejects.toThrow(HttpError);
+  });
+});
+
+describe("literalListsToLists", () => {
+  it("groups consecutive bullet paragraphs into a list", () => {
+    expect(literalListsToLists("<p>• one</p><p>• two</p><p>tail</p>")).toBe(
+      "<ul><li>one</li><li>two</li></ul><p>tail</p>",
+    );
+  });
+
+  it("groups numbered paragraphs into an ordered list", () => {
+    expect(literalListsToLists("<p>1. first</p><p>2) second</p>")).toBe(
+      "<ol><li>first</li><li>second</li></ol>",
+    );
+  });
+
+  it("keeps inline markup inside items and splits on type change", () => {
+    expect(literalListsToLists("<p>• <strong>a</strong></p><p>- b</p><p>1. c</p>")).toBe(
+      "<ul><li><strong>a</strong></li><li>b</li></ul><ol><li>c</li></ol>",
+    );
+  });
+
+  it("leaves normal paragraphs alone", () => {
+    expect(literalListsToLists("<p>hello</p><p>world</p>")).toBe("<p>hello</p><p>world</p>");
   });
 });
 

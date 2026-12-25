@@ -21,7 +21,7 @@ export const documents = pgTable(
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
     updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
   },
-  (t) => [index("documents_owner_idx").on(t.ownerId)],
+  (t) => [index("documents_owner_idx").on(t.ownerId), index("documents_updated_idx").on(t.updatedAt)],
 );
 
 export const shareRoles = ["viewer", "editor"] as const;

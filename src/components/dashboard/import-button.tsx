@@ -4,6 +4,8 @@ import { useRouter } from "next/navigation";
 import { useRef, useState } from "react";
 import { FileUp, Loader2 } from "lucide-react";
 
+import { MAX_UPLOAD_BYTES } from "@/lib/import/limits";
+
 const ACCEPT = ".txt,.md,.docx";
 
 export function ImportButton() {
@@ -13,8 +15,13 @@ export function ImportButton() {
   const [error, setError] = useState<string | null>(null);
 
   async function onFile(file: File) {
-    setBusy(true);
     setError(null);
+    if (file.size > MAX_UPLOAD_BYTES) {
+      setError("File is too large — the limit is 4 MB.");
+      if (inputRef.current) inputRef.current.value = "";
+      return;
+    }
+    setBusy(true);
     try {
       const form = new FormData();
       form.append("file", file);
@@ -57,7 +64,7 @@ export function ImportButton() {
         </span>
         <span>
           <span className="block text-sm font-medium text-ink">{busy ? "Importing…" : "Import a file"}</span>
-          <span className="mt-0.5 block text-xs text-ink-faint">.txt · .md · .docx · max 2 MB</span>
+          <span className="mt-0.5 block text-xs text-ink-faint">.txt · .md · .docx · max 4 MB</span>
         </span>
       </button>
       {error ? (

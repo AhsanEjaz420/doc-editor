@@ -2,11 +2,10 @@ import { NextResponse } from "next/server";
 
 import { createDocument } from "@/lib/documents";
 import { importFile } from "@/lib/import/convert";
+import { MAX_UPLOAD_BYTES } from "@/lib/import/limits";
 import { withUser } from "@/lib/http";
 
 export const runtime = "nodejs";
-
-const MAX_FILE_BYTES = 2 * 1024 * 1024;
 
 /**
  * POST /api/documents/import — multipart form with field `file`.
@@ -19,8 +18,8 @@ export const POST = withUser(async (userId, req) => {
   if (!(file instanceof File) || !file.name) {
     return NextResponse.json({ error: "Choose a file to import." }, { status: 400 });
   }
-  if (file.size > MAX_FILE_BYTES) {
-    return NextResponse.json({ error: "File is too large. The limit is 2 MB." }, { status: 413 });
+  if (file.size > MAX_UPLOAD_BYTES) {
+    return NextResponse.json({ error: "File is too large. The limit is 4 MB." }, { status: 413 });
   }
 
   const bytes = new Uint8Array(await file.arrayBuffer());
