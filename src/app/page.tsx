@@ -5,7 +5,6 @@ import { CreateDocumentForm } from "@/components/dashboard/create-document-form"
 import { DocumentList } from "@/components/dashboard/document-list";
 import { ImportButton } from "@/components/dashboard/import-button";
 import { listOwned, listSharedWith } from "@/lib/documents";
-import { htmlPreview } from "@/lib/html-preview";
 import { requirePageUser } from "@/lib/session";
 
 export const metadata: Metadata = { title: "Dashboard · Doc Editor" };
@@ -41,13 +40,13 @@ export default async function DashboardPage() {
           owned={owned.map((d) => ({
             id: d.id,
             title: d.title,
-            preview: htmlPreview(d.content),
+            preview: d.excerpt.trim(),
             updatedAt: d.updatedAt.toISOString(),
           }))}
           shared={shared.map((d) => ({
             id: d.id,
             title: d.title,
-            preview: htmlPreview(d.content),
+            preview: d.excerpt.trim(),
             updatedAt: d.updatedAt.toISOString(),
             ownerName: d.ownerName,
             role: d.role,

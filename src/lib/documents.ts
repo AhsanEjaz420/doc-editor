@@ -50,12 +50,18 @@ export async function getDocumentFor(userId: string, docId: string, action: Acti
 
 export type DocumentWithAccess = Awaited<ReturnType<typeof getDocumentFor>>;
 
+/**
+ * Plain-text preview computed in Postgres: strips tags and entities and
+ * collapses whitespace, so dashboards never ship full document bodies.
+ */
+const excerptSql = sql<string>`left(regexp_replace(regexp_replace(regexp_replace(${documents.content}, '<[^>]*>', ' ', 'g'), '&[a-zA-Z#][a-zA-Z0-9]*;', ' ', 'g'), '[[:space:]]+', ' ', 'g'), 400)`;
+
 export async function listOwned(userId: string) {
   return getDb()
     .select({
       id: documents.id,
       title: documents.title,
-      content: documents.content,
+      excerpt: excerptSql,
       updatedAt: documents.updatedAt,
     })
     .from(documents)
@@ -68,7 +74,7 @@ export async function listSharedWith(userId: string) {
     .select({
       id: documents.id,
       title: documents.title,
-      content: documents.content,
+      excerpt: excerptSql,
       updatedAt: documents.updatedAt,
       ownerName: users.name,
       role: documentShares.role,
