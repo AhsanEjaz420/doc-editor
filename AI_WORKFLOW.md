@@ -57,6 +57,17 @@
 - **Hardening**: server-side title validation on create, consistent
   error-redirect UX for share mutations, removal of unused dependencies.
 
+## UI redesign ("Paper & Ink")
+
+A full visual/UX pass guided by the `frontend-design` skill (installed
+globally, not part of this repo): warm paper canvas tokens, Lora serif for
+document content and display headings, deep blue accent, lucide icons,
+keyboard-shortcut tooltips, a Google-Docs-style right slide-over share
+panel, status pill with animated save dot, word-count footer, relative
+timestamps, and template cards on the dashboard. All application logic —
+autosave, access control, API contracts — was left untouched; the e2e
+suite was updated where accessible names legitimately changed.
+
 ## What was not delegated
 
 Scope cuts, the access model (404 vs 403), the version-check save model,

@@ -1,5 +1,6 @@
 "use client";
 
+import { Download } from "lucide-react";
 import type { Editor } from "@tiptap/react";
 
 /**
@@ -24,10 +25,12 @@ export function ExportButton({ editor, title }: { editor: Editor | null; title: 
       type="button"
       onClick={onExport}
       disabled={!editor}
-      className="rounded-md px-2.5 py-1 text-xs font-medium text-zinc-600 hover:bg-zinc-100 disabled:opacity-40"
-      title="Download as Markdown"
+      aria-label="Export .md"
+      className="flex h-8 shrink-0 items-center gap-1.5 rounded-lg border border-line bg-card px-3 text-sm font-medium text-ink-soft transition-colors duration-150 hover:border-accent/40 hover:bg-accent-soft/60 hover:text-accent-ink disabled:opacity-40"
     >
-      Export .md
+      <Download size={14} strokeWidth={2} />
+      <span className="hidden sm:inline">Export</span>
+      <span className="sm:hidden">.md</span>
     </button>
   );
 }

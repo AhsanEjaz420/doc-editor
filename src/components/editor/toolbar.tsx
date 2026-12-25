@@ -1,80 +1,108 @@
 "use client";
 
+import {
+  Bold,
+  Heading1,
+  Heading2,
+  Heading3,
+  Italic,
+  List,
+  ListOrdered,
+  Redo2,
+  Underline,
+  Undo2,
+} from "lucide-react";
 import { type Editor } from "@tiptap/react";
 
-function Btn({
-  onClick,
-  active,
-  disabled,
-  title,
-  children,
-}: {
-  onClick: () => void;
-  active?: boolean;
-  disabled?: boolean;
-  title: string;
-  children: React.ReactNode;
-}) {
-  return (
-    <button
-      type="button"
-      title={title}
-      aria-label={title}
-      disabled={disabled}
-      onClick={onClick}
-      className={`flex h-8 min-w-8 items-center justify-center rounded px-2 text-sm transition-colors disabled:opacity-40 ${
-        active ? "bg-zinc-900 text-white" : "text-zinc-600 hover:bg-zinc-100"
-      }`}
-    >
-      {children}
-    </button>
-  );
+import { IconButton } from "@/components/ui/icon-button";
+
+function Divider() {
+  return <span className="mx-1 h-5 w-px bg-line" aria-hidden />;
 }
 
 export function Toolbar({ editor }: { editor: Editor | null }) {
   if (!editor) return null;
   return (
-    <div className="flex flex-wrap items-center gap-0.5 border-b border-zinc-200 px-3 py-2">
-      <Btn title="Bold" active={editor.isActive("bold")} onClick={() => editor.chain().focus().toggleBold().run()}>
-        <strong>B</strong>
-      </Btn>
-      <Btn title="Italic" active={editor.isActive("italic")} onClick={() => editor.chain().focus().toggleItalic().run()}>
-        <em>I</em>
-      </Btn>
-      <Btn title="Underline" active={editor.isActive("underline")} onClick={() => editor.chain().focus().toggleUnderline().run()}>
-        <u>U</u>
-      </Btn>
+    <div className="flex flex-wrap items-center gap-0.5 px-2 py-1.5">
+      <IconButton
+        label="Bold"
+        shortcut="Ctrl+B"
+        active={editor.isActive("bold")}
+        onClick={() => editor.chain().focus().toggleBold().run()}
+      >
+        <Bold size={16} strokeWidth={2} />
+      </IconButton>
+      <IconButton
+        label="Italic"
+        shortcut="Ctrl+I"
+        active={editor.isActive("italic")}
+        onClick={() => editor.chain().focus().toggleItalic().run()}
+      >
+        <Italic size={16} strokeWidth={2} />
+      </IconButton>
+      <IconButton
+        label="Underline"
+        shortcut="Ctrl+U"
+        active={editor.isActive("underline")}
+        onClick={() => editor.chain().focus().toggleUnderline().run()}
+      >
+        <Underline size={16} strokeWidth={2} />
+      </IconButton>
 
-      <span className="mx-1 h-5 w-px bg-zinc-200" />
+      <Divider />
 
-      {([1, 2, 3] as const).map((level) => (
-        <Btn
-          key={level}
-          title={`Heading ${level}`}
-          active={editor.isActive("heading", { level })}
-          onClick={() => editor.chain().focus().toggleHeading({ level }).run()}
-        >
-          H{level}
-        </Btn>
-      ))}
+      {([1, 2, 3] as const).map((level) => {
+        const Icon = level === 1 ? Heading1 : level === 2 ? Heading2 : Heading3;
+        return (
+          <IconButton
+            key={level}
+            label={`Heading ${level}`}
+            shortcut={`Ctrl+Alt+${level}`}
+            active={editor.isActive("heading", { level })}
+            onClick={() => editor.chain().focus().toggleHeading({ level }).run()}
+          >
+            <Icon size={16} strokeWidth={2} />
+          </IconButton>
+        );
+      })}
 
-      <span className="mx-1 h-5 w-px bg-zinc-200" />
+      <Divider />
 
-      <Btn title="Bullet list" active={editor.isActive("bulletList")} onClick={() => editor.chain().focus().toggleBulletList().run()}>
-        • List
-      </Btn>
-      <Btn title="Numbered list" active={editor.isActive("orderedList")} onClick={() => editor.chain().focus().toggleOrderedList().run()}>
-        1. List
-      </Btn>
+      <IconButton
+        label="Bullet list"
+        shortcut="Ctrl+Shift+8"
+        active={editor.isActive("bulletList")}
+        onClick={() => editor.chain().focus().toggleBulletList().run()}
+      >
+        <List size={16} strokeWidth={2} />
+      </IconButton>
+      <IconButton
+        label="Numbered list"
+        shortcut="Ctrl+Shift+7"
+        active={editor.isActive("orderedList")}
+        onClick={() => editor.chain().focus().toggleOrderedList().run()}
+      >
+        <ListOrdered size={16} strokeWidth={2} />
+      </IconButton>
 
-      <span className="mx-1 h-5 w-px bg-zinc-200" />
+      <Divider />
 
-      <Btn title="Undo" disabled={!editor.can().undo()} onClick={() => editor.chain().focus().undo().run()}>
-        ↩
-      </Btn>
-      <Btn title="Redo" disabled={!editor.can().redo()} onClick={() => editor.chain().focus().redo().run()}>
-        ↪
-      </Btn>
+      <IconButton
+        label="Undo"
+        shortcut="Ctrl+Z"
+        disabled={!editor.can().undo()}
+        onClick={() => editor.chain().focus().undo().run()}
+      >
+        <Undo2 size={16} strokeWidth={2} />
+      </IconButton>
+      <IconButton
+        label="Redo"
+        shortcut="Ctrl+Y"
+        disabled={!editor.can().redo()}
+        onClick={() => editor.chain().focus().redo().run()}
+      >
+        <Redo2 size={16} strokeWidth={2} />
+      </IconButton>
     </div>
   );
 }

@@ -10,7 +10,11 @@ export function TitleInput({
   readOnly?: boolean;
 }) {
   if (readOnly) {
-    return <h1 className="min-w-0 flex-1 truncate text-xl font-semibold text-zinc-900">{value || "Untitled document"}</h1>;
+    return (
+      <h1 className="min-w-0 flex-1 truncate font-[family-name:var(--font-lora)] text-[1.7rem] font-semibold leading-tight tracking-tight text-ink">
+        {value || "Untitled document"}
+      </h1>
+    );
   }
   return (
     <input
@@ -18,7 +22,7 @@ export function TitleInput({
       onChange={(e) => onChange(e.target.value)}
       placeholder="Untitled document"
       maxLength={120}
-      className="min-w-0 flex-1 rounded-md border border-transparent bg-transparent px-2 py-1 text-xl font-semibold text-zinc-900 outline-none transition-colors placeholder:text-zinc-400 hover:border-zinc-200 focus:border-zinc-300 focus:bg-white"
+      className="min-w-0 flex-1 border-b-2 border-transparent bg-transparent px-1 pb-0.5 font-[family-name:var(--font-lora)] text-[1.7rem] font-semibold leading-tight tracking-tight text-ink outline-none transition-colors placeholder:italic placeholder:text-ink-faint/60 hover:border-line focus:border-accent"
     />
   );
 }

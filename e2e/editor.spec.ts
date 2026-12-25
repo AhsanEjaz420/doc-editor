@@ -32,19 +32,16 @@ test.describe.serial("document editor", () => {
 
   test("bold formatting survives a save and reload", async ({ page }) => {
     await login(page, "Alex Morgan");
-    await page.goto(welcomeDocPath);
+    await page.getByRole("button", { name: /Blank document/ }).click();
     await page.waitForURL(/\/d\//);
 
     const editor = page.locator(".ProseMirror");
     await editor.click();
-    await page.keyboard.press("End");
-    await page.keyboard.press("Enter");
-    const word = `bolded-${RUN}`;
+    const word = `bolded${RUN}`;
     await page.keyboard.type(word);
-    for (let i = 0; i < word.length; i++) {
-      await page.keyboard.press("Shift+ArrowLeft");
-    }
-    await page.getByRole("button", { name: "Bold" }).click();
+    // Select the word just typed, then apply bold via the real shortcut.
+    await page.keyboard.press("Control+Shift+ArrowLeft");
+    await page.keyboard.press("Control+b");
 
     await expect(page.getByText("Saved", { exact: true })).toBeVisible({ timeout: 15_000 });
     await page.reload();
@@ -64,7 +61,7 @@ test.describe.serial("document editor", () => {
 
   test("Sam sees the shared doc under Shared with me and can edit", async ({ page }) => {
     await login(page, "Sam Rivera");
-    await expect(page.getByRole("heading", { name: "Shared with me" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Shared with you" })).toBeVisible();
     await page.goto(welcomeDocPath);
     await page.waitForURL(/\/d\//);
     await expect(page.getByText(/view-only access/)).not.toBeVisible();

@@ -5,6 +5,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { EditorContent, useEditor, type Editor } from "@tiptap/react";
 import StarterKit from "@tiptap/starter-kit";
 import { Markdown } from "@tiptap/markdown";
+import { ArrowLeft, Eye } from "lucide-react";
 
 import { ExportButton } from "./export-button";
 import { ShareDialog } from "./share-dialog";
@@ -58,11 +59,18 @@ const EXTENSIONS = [
   Markdown,
 ];
 
+function countWords(html: string): number {
+  const text = html.replace(/<[^>]*>/g, " ").replace(/&nbsp;/g, " ");
+  const words = text.trim().split(/\s+/).filter(Boolean);
+  return words.length;
+}
+
 export function DocumentEditor(props: Props) {
   const { docId, initialTitle, initialContent, initialVersion, access } = props;
   const editable = access !== "viewer";
 
   const [title, setTitle] = useState(initialTitle);
+  const [words, setWords] = useState(() => countWords(initialContent));
   const editorRef = useRef<Editor | null>(null);
 
   const getContent = useCallback(() => editorRef.current?.getHTML() ?? initialContent, [initialContent]);
@@ -80,11 +88,12 @@ export function DocumentEditor(props: Props) {
     immediatelyRender: false,
     editorProps: {
       attributes: {
-        class: "doc-content min-h-[50vh] px-8 py-8 text-[15px] leading-7 text-zinc-800 outline-none",
-        "data-placeholder": "Start typing…",
+        class: "doc-content min-h-[55vh] px-2 py-4 text-ink outline-none",
+        "data-placeholder": "Start writing — your work saves automatically.",
       },
     },
-    onUpdate: () => {
+    onUpdate: ({ editor: e }) => {
+      setWords(countWords(e.getText()));
       schedule({ content: true });
     },
   });
@@ -107,31 +116,37 @@ export function DocumentEditor(props: Props) {
   }
 
   return (
-    <div className="mx-auto flex w-full max-w-4xl flex-1 flex-col px-6 py-6">
+    <div className="page-in mx-auto flex w-full max-w-4xl flex-1 flex-col px-6 pb-10 pt-6">
+      {/* Desk bar: navigation left, status + actions right */}
       <div className="flex items-center gap-3">
-        <Link href="/" className="shrink-0 text-sm text-zinc-400 hover:text-zinc-600">
-          ← Dashboard
+        <Link
+          href="/"
+          className="flex h-8 shrink-0 items-center gap-1.5 rounded-lg px-2 text-sm text-ink-soft transition-colors hover:bg-[#efeadd] hover:text-ink"
+        >
+          <ArrowLeft size={15} />
+          <span className="hidden sm:inline">Dashboard</span>
         </Link>
-        <TitleInput value={title} onChange={onTitleChange} readOnly={!editable} />
-        <SaveStatus status={status} errorMessage={errorMessage} onRetry={retry} />
-        <ExportButton editor={editor} title={title} />
-        {access === "owner" ? (
-          <ShareDialog
-            docId={docId}
-            shares={props.shares}
-            candidates={props.candidates}
-            shareError={props.shareError}
-          />
-        ) : null}
+        <div className="ml-auto flex items-center gap-2">
+          <SaveStatus status={status} errorMessage={errorMessage} onRetry={retry} />
+          <ExportButton editor={editor} title={title} />
+          {access === "owner" ? (
+            <ShareDialog
+              docId={docId}
+              shares={props.shares}
+              candidates={props.candidates}
+              shareError={props.shareError}
+            />
+          ) : null}
+        </div>
       </div>
 
       {remoteUpdate ? (
-        <div className="mt-3 flex items-center justify-between rounded-md border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-800">
+        <div className="fade-in mt-3 flex items-center justify-between rounded-lg border border-[#e8d9a8] bg-[#faf5e4] px-3.5 py-2 text-xs text-saving">
           <span>A newer version of this document was saved elsewhere.</span>
           <button
             type="button"
             onClick={() => window.location.reload()}
-            className="font-medium underline underline-offset-2 hover:text-amber-900"
+            className="font-semibold underline underline-offset-2 hover:text-ink"
           >
             Reload to see it
           </button>
@@ -139,19 +154,30 @@ export function DocumentEditor(props: Props) {
       ) : null}
 
       {access === "viewer" ? (
-        <p className="mt-3 rounded-md border border-zinc-200 bg-zinc-50 px-3 py-2 text-xs text-zinc-500">
-          You have view-only access to this document (owned by {props.ownerName}).
+        <p className="fade-in mt-3 flex items-center gap-2 rounded-lg border border-line bg-card px-3.5 py-2 text-xs text-ink-soft">
+          <Eye size={13} className="text-accent" />
+          View-only access — this document is owned by {props.ownerName}.
         </p>
       ) : null}
 
-      <div className="mt-4 flex-1 overflow-hidden rounded-lg border border-zinc-200 bg-white shadow-sm">
-        {editable ? <Toolbar editor={editor} /> : null}
-        <EditorContent editor={editor} />
+      {/* The page */}
+      <div className="mt-4 flex-1 overflow-hidden rounded-xl border border-line bg-paper shadow-[0_1px_3px_rgba(60,50,30,0.08),0_8px_24px_rgba(60,50,30,0.06)]">
+        <div className="border-b border-line bg-card/70 px-5 pb-4 pt-5">
+          <TitleInput value={title} onChange={onTitleChange} readOnly={!editable} />
+        </div>
+        {editable ? (
+          <div className="border-b border-line bg-card/40">
+            <Toolbar editor={editor} />
+          </div>
+        ) : null}
+        <div className="px-6 pb-8 pt-2 sm:px-10">
+          <EditorContent editor={editor} />
+        </div>
+        <div className="flex items-center justify-between border-t border-line bg-card/50 px-5 py-2 text-[11px] text-ink-faint">
+          <span>{words === 1 ? "1 word" : `${words} words`}</span>
+          <span>{editable ? "Changes save automatically" : ""}</span>
+        </div>
       </div>
-
-      <p className="mt-3 text-right text-xs text-zinc-400">
-        {editable ? "Changes save automatically." : ""}
-      </p>
     </div>
   );
 }

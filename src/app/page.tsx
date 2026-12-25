@@ -18,13 +18,23 @@ export default async function DashboardPage() {
   return (
     <>
       <AppHeader userName={user.name} />
-      <main className="mx-auto w-full max-w-4xl flex-1 px-6 py-10">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <h1 className="text-2xl font-semibold tracking-tight">My documents</h1>
-          <div className="flex items-center gap-2">
-            <ImportButton />
-            <CreateDocumentForm />
+      <main className="page-in mx-auto w-full max-w-4xl flex-1 px-6 pb-16 pt-10">
+        <div className="flex flex-wrap items-end justify-between gap-4">
+          <div>
+            <h1 className="font-[family-name:var(--font-lora)] text-3xl font-semibold tracking-tight text-ink">
+              Documents
+            </h1>
+            <p className="mt-1 text-sm text-ink-soft">
+              {owned.length === 0 && shared.length === 0
+                ? "Everything you write lives here."
+                : `${owned.length} yours · ${shared.length} shared with you`}
+            </p>
           </div>
+        </div>
+
+        <div className="mt-7 grid grid-cols-2 gap-3 sm:max-w-md">
+          <CreateDocumentForm />
+          <ImportButton />
         </div>
 
         <DocumentList
