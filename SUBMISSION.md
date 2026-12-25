@@ -38,6 +38,6 @@
 ## Intentionally deprioritized
 
 - Real-time co-editing / presence (version check + remote-change banner prevents data loss instead)
-- Real authentication (seeded accounts per the brief's allowance)
+- Real authentication (seeded demo accounts are a deliberate scope cut)
 - Comments, version history, images/tables in the editor
 - `.docx` import drops images, tables and colours by design
