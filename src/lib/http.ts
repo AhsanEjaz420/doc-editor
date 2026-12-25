@@ -31,7 +31,11 @@ export function toErrorResponse(error: unknown): Response {
     );
   }
   if (error instanceof Error && error.name === "ZodError") {
-    return NextResponse.json({ error: "Invalid request.", details: error.message }, { status: 400 });
+    const issues = (error as { issues?: { path: PropertyKey[]; message: string }[] }).issues;
+    const details = issues
+      ?.slice(0, 5)
+      .map((i) => `${i.path.map(String).join(".") || "body"}: ${i.message}`);
+    return NextResponse.json({ error: "Invalid request.", details }, { status: 400 });
   }
   console.error(error);
   return NextResponse.json({ error: "Internal server error." }, { status: 500 });

@@ -50,7 +50,7 @@ function DocRow({
           <span className="mt-0.5 block truncate text-xs text-ink-faint">{doc.preview}</span>
         ) : null}
       </Link>
-      <span className="hidden shrink-0 text-xs text-ink-faint sm:block">
+      <span className="hidden shrink-0 text-xs text-ink-faint sm:block" suppressHydrationWarning>
         Edited {relativeTime(doc.updatedAt)}
       </span>
       {trailing}

@@ -27,6 +27,17 @@ describe("session tokens", () => {
     expect(verifySessionToken(bad)).toBeNull();
   });
 
+  it("rejects an expired token", () => {
+    const token = createSessionToken(USER, -60);
+    expect(verifySessionToken(token)).toBeNull();
+  });
+
+  it("rejects a token with a tampered expiry", () => {
+    const token = createSessionToken(USER);
+    const forged = token.replace(/\.(\d+)\./, `.${Number.MAX_SAFE_INTEGER}.`);
+    expect(verifySessionToken(forged)).toBeNull();
+  });
+
   it("rejects missing or malformed tokens", () => {
     expect(verifySessionToken(undefined)).toBeNull();
     expect(verifySessionToken(null)).toBeNull();

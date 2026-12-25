@@ -14,7 +14,10 @@ type Ctx = RouteContext<"/api/documents/[id]">;
 export const GET = withUser<Ctx>(async (userId, _req, ctx) => {
   const { id } = await ctx.params;
   const { doc } = await getDocumentFor(userId, id, "read");
-  return NextResponse.json({ version: doc.version, updatedAt: doc.updatedAt });
+  return NextResponse.json(
+    { version: doc.version, updatedAt: doc.updatedAt },
+    { headers: { "Cache-Control": "no-store" } },
+  );
 });
 
 export const PATCH = withUser<Ctx>(async (userId, req, ctx) => {
